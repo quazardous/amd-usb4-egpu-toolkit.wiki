@@ -1,42 +1,29 @@
 # Quick start (Fedora)
 
-Unplug the eGPU during the whole install. Every step was needed on a real
-machine; the reasons are in [install.md](https://github.com/quazardous/amd-usb4-egpu-toolkit/blob/main/docs/install.md#fedora-44).
+With the eGPU **unplugged**:
 
 ```bash
-# 1. Tell RPM Fusion to build the CLOSED driver.
-#    Without this it builds the open one for RTX 20xx and newer,
-#    and the GSP can't be turned off.
-echo '%_without_kmod_nvidia_detect 1' | sudo tee /etc/rpm/macros.nvidia-kmod-closed
-
-# 2. Install the driver and the CUDA runtime
-sudo dnf install -y "kernel-devel-$(uname -r)" akmod-nvidia xorg-x11-drv-nvidia-cuda
-
-# 3. Build and install the module for every kernel
-for k in $(rpm -q kernel-core --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n'); do
-    sudo akmods --force --rebuild --akmod nvidia --kernels "$k"
-    sudo dnf reinstall -y /var/cache/akmods/nvidia/kmod-nvidia-"$k"-*.rpm \
-      || sudo dnf install -y /var/cache/akmods/nvidia/kmod-nvidia-"$k"-*.rpm
-done
-
-# 4. Check: must print NVIDIA (not "Dual MIT/GPL")
-modinfo -F license /lib/modules/$(uname -r)/extra/nvidia/nvidia.ko*
-
-# 5. Toolkit: compute-only config, then GSP off
-git clone https://github.com/quazardous/amd-usb4-egpu-toolkit
-cd amd-usb4-egpu-toolkit
-./scripts/setup-compute.sh
-./scripts/gsp-off.sh enable
-sudo grubby --update-kernel=ALL --args="nvidia-drm.modeset=0"
-
-# 6. Reboot (eGPU still unplugged)
-sudo reboot
+git clone https://github.com/quazardous/amd-usb4-egpu-toolkit && ./amd-usb4-egpu-toolkit/install.sh
 ```
 
-Optional, for the stress tests: `cuda-toolkit` from NVIDIA's repository with
-its driver packages excluded, plus `cmake` — see [install.md](https://github.com/quazardous/amd-usb4-egpu-toolkit/blob/main/docs/install.md#fedora-44).
+Then reboot, still unplugged.
 
-**Do not** install the driver from NVIDIA's CUDA repository: since version 615
+Add `--with-cuda-toolkit` if you want `nvcc` and the stress tests,
+`--yes` to skip the questions.
+
+## What the installer does
+
+1. Enables RPM Fusion if needed.
+2. Forces the **closed** NVIDIA driver. RPM Fusion would otherwise build the
+   open one for RTX 20xx and newer, and the open one can't turn the GSP off.
+3. Installs the driver and the CUDA runtime, builds the module for every
+   kernel and checks it really is the closed one.
+4. Sets up compute-only mode, turns the GSP off, makes
+   `nvidia-persistenced` start when you plug in.
+
+**Do not** take the driver from NVIDIA's CUDA repository: since version 615
 it only has the open driver.
+
+Manual steps and the reasons behind each one: [install.md](https://github.com/quazardous/amd-usb4-egpu-toolkit/blob/main/docs/install.md#fedora-44).
 
 Next: [[Plugging and unplugging|Plugging-and-Unplugging]].
