@@ -27,13 +27,21 @@ one). The bug is random and usually gone on the next try.
 ./scripts/egpu-stress.sh burn-mem 120
 ```
 
-## Unplug
+## Unplug: eject first
 
-Unplugging while a program uses the GPU can freeze the whole system.
+```bash
+./scripts/egpu-eject.sh     # ends with "Safe to unplug"
+```
 
-1. Close every program using CUDA
-2. `sudo systemctl stop nvidia-persistenced`
-3. Unplug, then switch the enclosure off
+Then pull the cable and switch the enclosure off.
+
+The script checks that no program uses the GPU, stops `nvidia-persistenced`,
+detaches the GPU from the driver while it is still there, and closes the
+Thunderbolt tunnel. Pulling the cable without it gives
+`GPU has fallen off the bus` + an Xid, and can freeze the system if a program
+was using the GPU.
+
+Changed your mind? `./scripts/egpu-eject.sh --undo`.
 
 ## Something went wrong
 
