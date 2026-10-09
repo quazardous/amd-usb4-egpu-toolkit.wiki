@@ -27,12 +27,36 @@ Close it and try again.
 
 ## Install
 
+**With everything else** (Fedora: driver, compute-only setup, extension):
+
 ```bash
-./install.sh --with-gnome-extension --passwordless-eject
+git clone https://github.com/quazardous/amd-usb4-egpu-toolkit && ./amd-usb4-egpu-toolkit/install.sh --with-gnome-extension --passwordless-eject
 ```
 
 Then log out and back in. `--passwordless-eject` lets administrators eject
 without typing a password; without it, GNOME asks for it each time.
+
+**The extension only**, from a clone of the repository:
+
+```bash
+ln -s "$PWD/gnome-extension/egpu-indicator@quazardous.github.io" ~/.local/share/gnome-shell/extensions/
+# log out and back in, then:
+gnome-extensions enable egpu-indicator@quazardous.github.io
+```
+
+Or build a zip and install it:
+
+```bash
+./gnome-extension/pack.sh
+gnome-extensions install --force gnome-extension/dist/egpu-indicator@quazardous.github.io.shell-extension.zip
+```
+
+On Wayland, GNOME only discovers a new extension when you log in again, so
+`gnome-extensions enable` fails before that.
+
+The extension alone shows the eGPU's state. **Eject needs the toolkit's
+setup** (`install.sh`, or `scripts/setup-compute.sh`), which installs the
+eject helper; without it the menu tells you so.
 
 ## Is it safe?
 
