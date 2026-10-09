@@ -1,5 +1,10 @@
 # Plugging and unplugging
 
+**Easiest:** the [eGPU Indicator GNOME extension](https://github.com/quazardous/amd-usb4-egpu-toolkit/tree/main/gnome-extension)
+(`./install.sh --with-gnome-extension`) shows the eGPU state in the top bar
+and ejects it in one click. Add `--passwordless-eject` to skip the password.
+The commands below do the same from a terminal.
+
 ## Plug in
 
 ```bash

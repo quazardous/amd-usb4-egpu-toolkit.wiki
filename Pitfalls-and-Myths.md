@@ -48,3 +48,11 @@ readable from Linux via `think_lmi`). Keep `AmdVt` enabled.
 `nouveau ... gsp: init failed, -110` means nouveau's GSP start-up timed out
 over the tunnel. nouveau can't run RTX 30xx and newer without the GSP, so use
 the closed NVIDIA driver instead.
+
+## "Eject refused: programs still using the GPU" (a terminal, a browser...)
+
+GTK4 apps render with Vulkan and look at every GPU when they start. If the
+eGPU is plugged in, the NVIDIA driver opens it and the app keeps it until it
+closes, which blocks a clean eject. The installer hides the eGPU from desktop
+apps (Vulkan and EGL) through `/etc/environment.d/`; log out and back in once
+for it to apply. CUDA is not affected.
